@@ -253,7 +253,8 @@ def plot_graph_clusters(
     graph = term_graph(edges)
     if graph.number_of_nodes() > max_nodes:
         top = sorted(graph.nodes(), key=lambda node: (-graph.degree(node), node))[:max_nodes]
-        graph = graph.subgraph(top).copy()
+        # Keep the edge-list order: subgraph(top) can iterate nodes in hash order.
+        graph.remove_nodes_from(set(graph).difference(top))
     nodes = sorted(graph.nodes())
     colors = _cluster_colors([clustering[node] for node in nodes])
 

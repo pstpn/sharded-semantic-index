@@ -23,7 +23,7 @@
 
 \ntvrubric{Компьютерные системы и информационные технологии}{COMPUTER SCIENCE}
 
-\ntvudc{\tbd{000.000}}
+\ntvudc{025.4.03}
 
 \ntvtitle{Метод построения распределенного поискового индекса\\на основе семантики запросов}
 
@@ -34,16 +34,23 @@
 \ntvcontact{$^{3}$~levs.2001@gmail.com, \url{https://orcid.org/0009-0000-6495-4178}}
 
 \begin{ntvabstract}{Аннотация}
-\abstractpart{Введение}Распределенный поисковый индекс может быть разбит между шардами по документам и по словам (термам).
-При разбиении по словам каждому терму назначается шард, а документ входит во все шарды своих термов, поэтому запрос из нескольких слов обслуживается несколькими шардами; при случайном назначении слов число опрашиваемых шардов приближается к длине запроса.
-Работа рассматривает размещение слов по шардам на основе семантической близости.
-\abstractpart{Метод}Предложен метод шардирования на основе кластеров, построенных по графу совстречаемости слов журнала запросов.
-При маршрутизации опрашиваемые шарды выбираются жадным взвешенным покрытием.
-Реализация охватывает четыре алгоритма кластеризации и несколько стратегий назначения документов шардам.
-\abstractpart{Основные результаты}Предложенный метод исследован на датасете MS~MARCO.
-Оценено качество выдачи относительно эталонного нешардированного индекса.
-Сформулированы правила выбора конфигурации при минимизации числа опрашиваемых шардов и дублирования документов, при ограничении размера шардов и при фиксированном количестве шардов для запроса.
-\abstractpart{Обсуждение}Метод демонстрирует потенциал для современных информационных систем, однако численные значения получены для одного корпуса и одного журнала запросов, поэтому в дальнейшем необходимо провести тестирование на нескольких датасетах различного размера.
+\abstractpart{Введение}При разбиении поискового индекса по термам один запрос может затрагивать несколько шардов.
+Если учитывать, какие слова совстречаются в запросах, часть этих обращений можно избежать.
+При этом размещение термов определяет и состав шардов, поскольку каждый документ хранится во всех шардах, назначенных его термам.
+Цель работы — исследовать, как размещение термов по журналу запросов влияет на качество выдачи, число обращений и дублирование документов.
+\abstractpart{Метод}По журналу запросов строится граф совстречаемости термов, в котором вес ребра определяется нормализованной поточечной взаимной информацией (NPMI).
+Кластеры графа задают исходное размещение термов.
+Слова вне графа распределяются по хешу или по их совместной встречаемости со словами кластеров в документах.
+Рассмотрены репликация термов в ближайшие по семантике кластера, а также сбалансированное размещение при ограниченном размере шарда.
+При обработке запроса маршрутизатор последовательно выбирает шарды по сумме значений обратной документной частоты (IDF) для еще не покрытых термов.
+\abstractpart{Основные результаты}На подкорпусе MS MARCO сопоставлены 40 размещений для четырех алгоритмов кластеризации.
+Оценивались доля найденных документов эталонной выдачи классического нешардированного поискового индекса, среднее число шардов в полном покрытии запроса, число копий документа, размер крупнейшего шарда и объем опроса.
+Так, например, при использовании алгоритма кластеризации Leiden при переходе от хеш-разбиения к сбалансированному размещению с тем же числом шардов качество при одном обращении выросло с 0,6974 до 0,7804.
+Среднее число шардов в полном покрытии сократилось с 3,204 до 2,895, а число копий документа — с 23,59 до 19,78.
+\abstractpart{Обсуждение}Репликация термов в ближайшие по смыслу кластера сокращает число обращений, необходимых для покрытия запроса, ценой дополнительного дублирования документов.
+Сбалансированное размещение позволяет ограничить размер крупнейшего шарда.
+По результатам измерений сформулированы правила выбора конфигурации для разных требований к качеству выдачи, хранению и числу обращений.
+Полученные соотношения требуют проверки на других корпусах и журналах запросов.
 \end{ntvabstract}
 \ntvkeywords{Ключевые слова}{поисковый индекс, инвертированный индекс, шардирование по словам, маршрутизация запросов, кластеризация графов, балансировка шардов}
 \ntvcitation{Ссылка для цитирования:}{\tbd{}}
@@ -58,22 +65,28 @@
 \ntvcontact{$^{2}$~avplatonov@itmo.ru, https://orcid.org/0000-0002-8485-1296}
 \ntvcontact{$^{3}$~levs.2001@gmail.com, \url{https://orcid.org/0009-0000-6495-4178}}
 \begin{ntvabstract}{Abstract}
-\abstractpart{Introduction}A distributed search index can be split between shards by documents and by words (terms).
-When splitting by words, each term is assigned to a shard, while a document is included in all shards of its terms; therefore, a query containing several words is served by several shards; with random assignment of words, the number of shards queried approaches the length of the query.
-The work considers the distribution of words across shards based on semantic proximity.
-\abstractpart{Method}A method for sharding based on clusters constructed from word co-occurrence in the query log is proposed.
-During routing, the queried shards are selected using greedy weighted covering.
-The implementation covers four clustering algorithms and several document assignment strategies to shards.
-\abstractpart{Main results}The proposed method was evaluated using the MS~MARCO dataset.
-Retrieval quality was measured against the results of the unsharded reference index.
-Configuration selection rules were formulated for minimizing the number of shards searched and document duplication, limiting shard size, and searching a fixed number of shards per query.
-\abstractpart{Discussion}The method demonstrates potential for modern information systems; however, the numerical values were obtained for a single corpus and a single query log, so in the future it will be necessary to conduct testing on several datasets of varying sizes.
+\abstractpart{Introduction}When a search index is partitioned by term, a single query may require access to several shards.
+Some of these accesses can be avoided by taking into account which words co-occur in queries.
+Term placement also determines the contents of each shard because each document is stored in every shard assigned to any of its terms.
+This study examines how term placement based on a query log affects retrieval quality, the number of shards accessed, and document duplication.
+\abstractpart{Method}A term co-occurrence graph is constructed from the query log, with edges weighted by normalized pointwise mutual information (NPMI).
+The graph clusters determine the initial placement of terms.
+Terms outside the graph are assigned either by hashing or by their co-occurrence with cluster terms in documents.
+We examine term replication into the most semantically similar clusters and balanced placement under a shard size limit.
+For each query, the router successively selects shards based on the sum of the inverse document frequency (IDF) weights of the terms that remain uncovered.
+\abstractpart{Main results}We compared 40 placements across four clustering algorithms on a subset of MS MARCO.
+We measured the fraction of documents retrieved from the reference results of a conventional unsharded search index, the mean number of shards in a full query cover, the number of copies per document, the size of the largest shard, and the volume searched.
+For example, with Leiden clustering, replacing hash partitioning with balanced placement using the same number of shards increased single-shard retrieval quality from 0.6974 to 0.7804.
+The mean number of shards in a full cover fell from 3.204 to 2.895, and the number of copies per document fell from 23.59 to 19.78.
+\abstractpart{Discussion}Replicating terms into the most semantically similar clusters reduces the number of shard accesses required to cover a query at the cost of additional document duplication.
+Balanced placement limits the size of the largest shard.
+Based on these measurements, we formulate rules for selecting a configuration under different requirements for retrieval quality, storage, and the number of shard accesses.
+The observed relationships require validation on other corpora and query logs.
 \end{ntvabstract}
 \ntvkeywords{Keywords}{search index, inverted index, word-based sharding, query routing, graph clustering, shard balancing}
 \ntvcitation{For citation:}{\tbd{}}
 \end{otherlanguage}
 
-\clearpage
 \begin{ntvbody}
 
 \section{Введение}
@@ -176,10 +189,10 @@ Configuration selection rules were formulated for minimizing the number of shard
 Для этого используются назначения термов, полученные при построении индекса.
 Термы, отсутствующие в словаре корпуса, не учитываются, поскольку ни один документ их не содержит.
 
-Шарды выбираются итеративно: на каждом шаге добавляется шард с наибольшей суммой IDF термов запроса, которые еще не покрыты выбранными шардами.
+Шарды выбираются итеративно: на каждом шаге добавляется шард с наибольшей суммой весов термов запроса, которые еще не покрыты выбранными шардами.
 Терм считается покрытым, если выбран хотя бы один из назначенных ему шардов.
 После этого он не участвует в выборе следующих шардов.
-Вес терма определяется обратной документной частотой:
+Вес терма определяется обратной документной частотой (IDF):
 \begin{equation}
  \operatorname{idf}(t)=\ln\frac{n}{\operatorname{df}(t)+1}+1,
  \label{eq:idf}
@@ -217,6 +230,7 @@ Configuration selection rules were formulated for minimizing the number of shard
 \subsection{Оценочные выборки}
 Первые по порядку источника 95\,\% уникальных запросов используются для построения графа, остальные образуют отложенную выборку \strategy{holdout}.
 Для сравнения используются семь выборок, приведенных в табл.~\ref{tab:samples}.
+Внешняя выборка содержит вопросы из набора \texttt{nq\_open}, составленного на основе Natural Questions~\cite{kwiatkowski2019}.
 
 \end{ntvbody}
 \noindent\begin{minipage}{\textwidth}
@@ -248,9 +262,9 @@ Configuration selection rules were formulated for minimizing the number of shard
 \begin{ntvbody}
 
 При построении троек выбирается общий сосед, для которого меньшая из двух связей с исходной парой максимальна.
-Для выборки \strategy{connected} связи оцениваются по NPMI, для \strategy{frequent} --- по совстречаемости, что позволяют исследовать размещение связанных термов.
+Для выборки \strategy{connected} связи оцениваются по NPMI, для \strategy{frequent} --- по совстречаемости, что позволяет исследовать размещение связанных термов.
 
-В таблице указано число запросов до поиска.
+В табл.~\ref{tab:samples} указано число запросов до поиска.
 Запросы с пустой выдачей эталонного нешардированного индекса исключаются из расчета метрик, поэтому в отложенной \strategy{holdout} выборке остается 6093 запроса.
 
 \subsection{Метрики}
@@ -364,7 +378,7 @@ Configuration selection rules were formulated for minimizing the number of shard
 Репликация дополнительно сокращает покрытие и повышает качество выдачи при одном обращении, увеличивая дублирование и размер шардов.
 Сильнее всего укрупнение выражено у Leiden при стратегии \strategy{aff\_r3}, так как крупнейший шард содержит почти весь корпус.
 Поэтому качество выдачи при опросе одного шарда следует сопоставлять с долей корпуса, которую он содержит.
-Сравнение всех исследуемых вариантов представлено в табл.~\ref{tab:strategies}.
+Результаты для всех 40 размещений приведены в табл.~\ref{tab:strategies}.
 
 \end{ntvbody}
 \noindent\begin{minipage}{\textwidth}
@@ -519,7 +533,7 @@ METIS & \strategy{hash\_base} & 676 & 25.67 & 15.28 & $3.226^{+0.032}_{-0.033}$ 
 \begin{ntvbody}
 
 \subsection{Выбор конфигурации под профили нагрузки}
-Профиль нагрузки задает бюджет опроса (количество опрошенных шардов), ограничения и критерий выбора (табл.~\ref{tab:profiles}).
+Для каждого профиля нагрузки бюджет опроса (количество опрошенных шардов), ограничения и критерий выбора приведены в табл.~\ref{tab:profiles}.
 Для сравнения используются измерения на \strategy{holdout} выборке подкорпуса MS~MARCO для 40 размещений при пяти режимах опроса.
 
 Для профиля $p$ и каждого его требования $j\in J_p$ обозначим через $\mathcal A_{p,j}$ набор конфигураций, удовлетворяющих этому требованию.
@@ -549,7 +563,7 @@ METIS & \strategy{hash\_base} & 676 & 25.67 & 15.28 & $3.226^{+0.032}_{-0.033}$ 
 \setlength{\tabcolsep}{0.54pt}\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{|L{51pt}|L{42pt}|L{37pt}|L{48pt}|L{45pt}|L{45pt}|L{45pt}|L{47pt}|L{35pt}|L{35pt}|L{35pt}|}
 \hline
-Размещение & Бюджет опроса (b) & Опрошено шардов в среднем & Полное покрытие ($F$) & Копий на документ ($D$) & Крупнейший шард ($L$), \% & Объем опроса ($V_b$), \% & Доля первых обращений ($T_1$), \% & \multicolumn{3}{l|}{Качество выдачи ($Q_b$)}\\
+Размещение & Бюджет опроса ($b$) & Опрошено шардов в среднем & Полное покрытие ($F$) & Копий на документ ($D$) & Крупнейший шард ($L$), \% & Объем опроса ($V_b$), \% & Доля первых обращений ($T_1$), \% & \multicolumn{3}{l|}{Качество выдачи ($Q_b$)}\\
 \cline{9-11}
  &  &  &  &  &  &  &  & \strategy{holdout} & Связные\newline пары & Связные\newline тройки\\
 \hline

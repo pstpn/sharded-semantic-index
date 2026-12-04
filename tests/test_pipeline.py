@@ -127,6 +127,10 @@ def test_pipeline_runs_end_to_end(small_config: Config, paths: Paths) -> None:
         for method in methods:
             figure_names = {path.name for path in (root / method).glob("*.pdf")}
             assert len(figure_names) == 5
+        for directory in (root, root / "bw"):
+            for name in ("overview_by_sample", "overview_quality_vs_cost"):
+                for suffix in ("pdf", "png", "jpg"):
+                    assert (directory / f"{name}.{suffix}").stat().st_size > 0
 
 
 def test_artefacts_are_byte_stable(small_config: Config, paths: Paths, tmp_path: Path) -> None:

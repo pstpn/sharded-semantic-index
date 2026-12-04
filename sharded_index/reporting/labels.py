@@ -15,6 +15,18 @@ from typing import Literal
 Language = Literal["ru", "en"]
 
 _PHRASES: dict[str, dict[str, str]] = {
+    "single_shard_pct": {
+        "ru": "Запросы с покрытием одним шардом, %",
+        "en": "Queries covered by one shard, %",
+    },
+    "cover_size": {
+        "ru": "Среднее число шардов в полном покрытии",
+        "en": "Mean number of shards in the full cover",
+    },
+    "copies": {"ru": "Копий на документ", "en": "Copies per document"},
+    "cover_shards": {"ru": "Шардов в покрытии", "en": "Shards in the cover"},
+    "probed_pct": {"ru": "Объем опроса, %", "en": "Probed volume, %"},
+    "quality": {"ru": "Качество выдачи", "en": "Retrieval quality"},
     "hash": {"ru": "хеш", "en": "hash"},
     "no_replication": {"ru": "без репликации", "en": "no replication"},
     "overlap_at": {
@@ -132,6 +144,35 @@ class Labels:
     def sample(self, name: str) -> str:
         """Display name of a query sample; unknown names are shown as they are."""
         return _SAMPLES.get(name, name)
+
+    def sample_tick(self, name: str) -> str:
+        """Short, two-line labels for the article's sample panels."""
+        label = self.sample(name).replace(" ", "\n")
+        if self.language == "en":
+            return label
+        return (
+            label.replace("connected", "связ.")
+            .replace("frequent", "част.")
+            .replace("pairs", "пары")
+            .replace("triples", "тройки")
+        )
+
+    def budget_title(self, count: int) -> str:
+        if self.language == "en":
+            return "Probe limit — one shard" if count == 1 else f"Probe limit — {count} shards"
+        if count in (1, 2):
+            return "Лимит опроса — один шард" if count == 1 else "Лимит опроса — два шарда"
+        unit = "шардов"
+        if not 11 <= count % 100 <= 14:
+            if count % 10 == 1:
+                unit = "шард"
+            elif 2 <= count % 10 <= 4:
+                unit = "шарда"
+        return f"Лимит опроса — {count} {unit}"
+
+    def decimal(self, value: float, spec: str) -> str:
+        label = format(value, spec)
+        return label.replace(".", ",") if self.language == "ru" else label
 
     def slice(self, slicing: str, name: str) -> str:
         """Display name of a slice of the queries."""

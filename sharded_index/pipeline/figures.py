@@ -75,33 +75,15 @@ def _overview_figures(
     paths: Paths,
     text: Labels,
     root: Path,
-    partitions: pd.DataFrame,
-    routing: pd.DataFrame,
-    retrieval: pd.DataFrame,
     fanouts: dict[str, dict[str, pd.Series]],
 ) -> None:
     """Every method together: the unbudgeted regime, then the focus strategies against hash."""
     settings = config.figures
-    sample, top_k, budgets = settings.sample, config.evaluation.top_k, list(settings.budgets)
+    top_k, budgets = config.evaluation.top_k, list(settings.budgets)
     focus = list(settings.focus_strategies)
     sensitivity = pd.read_csv(paths.metrics / "sensitivity.csv")
     ablations = pd.read_csv(paths.metrics / "ablations.csv")
 
-    costs = partitions[["method", "strategy", "duplication"]].merge(
-        routing.loc[routing["sample"] == sample, ["method", "strategy", "fanout_mean"]],
-        on=["method", "strategy"],
-    )
-    points = {
-        budget: costs.merge(
-            retrieval.loc[
-                (retrieval["sample"] == sample) & (retrieval["budget"] == str(budget)),
-                ["method", "strategy", "volume", "overlap"],
-            ],
-            on=["method", "strategy"],
-        )
-        for budget in budgets
-    }
-    overview.plot_quality_vs_cost(points, top_k, text, root / "overview_quality_vs_cost.pdf")
     overview.plot_parameter_sweeps(
         sensitivity,
         [settings.unbudgeted_strategy, *focus],
@@ -159,7 +141,7 @@ def run(config: Config, paths: Paths) -> None:
             _method_figures(
                 config, paths, method, text, root, partitions, routing, retrieval, edges, strength
             )
-        _overview_figures(config, paths, text, root, partitions, routing, retrieval, fanouts)
+        _overview_figures(config, paths, text, root, fanouts)
         logger.info("%s: figures written", language)
 
     comparison.run(config, paths)

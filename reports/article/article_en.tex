@@ -45,7 +45,23 @@
 \maketitle
 
 \begin{abstract}
-\todo{Abstract (150--250 words): subject, method, main results with numbers (see the Russian abstract notes in \texttt{article.tex}), significance.}
+\textbf{Introduction.} When a search index is partitioned by term, a single query may require access to several shards.
+Some of these accesses can be avoided by taking into account which words co-occur in queries.
+Term placement also determines the contents of each shard because each document is stored in every shard assigned to any of its terms.
+This study examines how term placement based on a query log affects retrieval quality, the number of shards accessed, and document duplication.
+\textbf{Method.} A term co-occurrence graph is constructed from the query log, with edges weighted by normalized pointwise mutual information (NPMI).
+The graph clusters determine the initial placement of terms.
+Terms outside the graph are assigned either by hashing or by their co-occurrence with cluster terms in documents.
+We examine term replication into the most semantically similar clusters and balanced placement under a shard size limit.
+For each query, the router successively selects shards based on the sum of the inverse document frequency (IDF) weights of the terms that remain uncovered.
+\textbf{Main results.} We compared 40 placements across four clustering algorithms on a subset of MS MARCO.
+We measured the fraction of documents retrieved from the reference results of a conventional unsharded search index, the mean number of shards in a full query cover, the number of copies per document, the size of the largest shard, and the volume searched.
+For example, with Leiden clustering, replacing hash partitioning with balanced placement using the same number of shards increased single-shard retrieval quality from 0.6974 to 0.7804.
+The mean number of shards in a full cover fell from 3.204 to 2.895, and the number of copies per document fell from 23.59 to 19.78.
+\textbf{Discussion.} Replicating terms into the most semantically similar clusters reduces the number of shard accesses required to cover a query at the cost of additional document duplication.
+Balanced placement limits the size of the largest shard.
+Based on these measurements, we formulate rules for selecting a configuration under different requirements for retrieval quality, storage, and the number of shard accesses.
+The observed relationships require validation on other corpora and query logs.
 \end{abstract}
 
 \noindent\textbf{Keywords:} information retrieval, inverted index, term sharding, query routing, set cover, co-occurrence graph, NPMI, graph clustering, Leiden, load balancing, shard-volume budget, MS~MARCO.
@@ -364,7 +380,7 @@ Confidence intervals of means are percentile bootstrap intervals over queries (1
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{overview_by_sample.pdf}
-	\caption{Share of queries covered by one shard (top) and mean full-cover size (bottom) across seven samples for all strategies and algorithms. Color denotes strategy and marker shape denotes algorithm; horizontal offsets separate the points}
+	\caption{Share of queries covered by one shard (top) and mean full-cover size (bottom) across seven samples. Each panel shows one clustering algorithm. Marker shape identifies the strategy, and horizontal offsets separate the points}
 	\label{fig:by-sample}
 \end{figure}
 

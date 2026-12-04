@@ -31,8 +31,6 @@ from sharded_index.reporting.style import (
     SEQUENTIAL,
     SURFACE,
     categorical_x,
-    comparison_legend,
-    comparison_marker,
     marker_style,
     method_colors,
     method_markers,
@@ -282,45 +280,6 @@ def plot_fanout_ecdf(
     axis.set_ylabel(text("share_of_queries"))
     handles = _method_handles(colors, markers, lines=True) + _focus_handles(strategies, lines=True)
     axis.legend(handles=handles, loc="lower right", ncol=2)
-    save(figure, path)
-
-
-@themed
-def plot_quality_vs_cost(
-    points: Mapping[int, pd.DataFrame], top_k: int, text: Labels, path: Path
-) -> None:
-    """Overlap against the three costs — storage, routing, probed volume — one row per budget.
-
-    ``points[budget]`` has one row per (method, strategy) with ``duplication``,
-    ``fanout_mean``, ``volume`` and ``overlap`` at that budget.
-    """
-    budgets = list(points)
-    first = points[budgets[0]]
-    methods = list(dict.fromkeys(first["method"]))
-    markers = method_markers(methods)
-    costs = [
-        ("duplication", text("duplication_short")),
-        ("fanout_mean", text("fanout_short")),
-        ("volume", text("volume")),
-    ]
-    figure = Figure(figsize=(PAGE_WIDTH, 2.2 * len(budgets) + 0.5), layout="constrained")
-    grid = figure.subplots(len(budgets), len(costs), sharex="col", sharey="row", squeeze=False)
-    for i, budget in enumerate(budgets):
-        for j, (column, label) in enumerate(costs):
-            axis = grid[i, j]
-            for row in points[budget].itertuples(index=False):
-                strategy = Strategy.parse(row.strategy)
-                axis.scatter(
-                    getattr(row, column),
-                    row.overlap,
-                    zorder=3,
-                    **comparison_marker(strategy, markers[row.method]),
-                )
-            axis.set_xlim(left=0)
-            if i == len(budgets) - 1:
-                axis.set_xlabel(label)
-        grid[i, 0].set_ylabel(fill(text("overlap_at", k=top_k, shards=text.shards(budget)), 26))
-    figure.legend(handles=comparison_legend(markers, text), loc="outside lower center", ncol=5)
     save(figure, path)
 
 

@@ -6955,28 +6955,28 @@ stages:
       size: 3271
     - path: sharded_index/pipeline/figures.py
       hash: md5
-      md5: 997abea930f6793cd7c33f792c006be0
-      size: 6226
+      md5: 18f1cff634023f5f26a897bd10bcf26b
+      size: 5450
     - path: sharded_index/reporting/comparison.py
       hash: md5
-      md5: 8cfac97b2c5b79b73785085594fd2c36
-      size: 4206
+      md5: a45bd9ca8fc4330a7969bf83225a041b
+      size: 8257
     - path: sharded_index/reporting/labels.py
       hash: md5
-      md5: 14ad0b2f03ff190ecb0984131c24a43f
-      size: 6923
+      md5: d1b1a3292d51763deae92dfbaf23bf0c
+      size: 8830
     - path: sharded_index/reporting/overview.py
       hash: md5
-      md5: 9870581a36d2323ab409d1fac7b585bf
-      size: 21691
+      md5: 5fee7e7256d13ae9afa8efd129907691
+      size: 19987
     - path: sharded_index/reporting/plots.py
       hash: md5
-      md5: 0f63f447eb61d0c498ee211daeea1d35
-      size: 10804
+      md5: e2ed88e7440b918e6c77aa5e391dc567
+      size: 10904
     - path: sharded_index/reporting/style.py
       hash: md5
-      md5: e7738fdfa253187d8b1c29045a1a0738
-      size: 8486
+      md5: d99075d8820ae039e6ad88a3ec0ce969
+      size: 6989
     - path: sharded_index/routing.py
       hash: md5
       md5: 2113d7610b4b15cf3f91d0e694557d92
@@ -7060,6 +7060,6 @@ stages:
     outs:
     - path: reports/figures
       hash: md5
-      md5: f7604650ba3a51453ad3ae8fdf871971.dir
-      size: 10358296
-      nfiles: 52
+      md5: 6d6e0b997ce42d738d80b182876a24ce.dir
+      size: 18237312
+      nfiles: 72
