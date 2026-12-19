@@ -16,26 +16,27 @@ Language = Literal["ru", "en"]
 
 _PHRASES: dict[str, dict[str, str]] = {
     "single_shard_pct": {
-        "ru": "Запросы с покрытием одним шардом, %",
-        "en": "Queries covered by one shard, %",
+        "ru": "Запросы с покрытием одним шардом ($P_1$), %",
+        "en": "Queries covered by one shard ($P_1$), %",
     },
     "cover_size": {
-        "ru": "Среднее число шардов в полном покрытии",
-        "en": "Mean number of shards in the full cover",
+        "ru": "Среднее число шардов в полном покрытии ($F$)",
+        "en": "Mean number of shards in the full cover ($F$)",
     },
-    "copies": {"ru": "Копий на документ", "en": "Copies per document"},
-    "cover_shards": {"ru": "Шардов в покрытии", "en": "Shards in the cover"},
-    "probed_pct": {"ru": "Объем опроса, %", "en": "Probed volume, %"},
-    "quality": {"ru": "Качество выдачи", "en": "Retrieval quality"},
+    "quality": {"ru": "Полнота ($Q_b$)", "en": "Recall ($Q_b$)"},
+    "probed_pct": {"ru": "Объем опроса\n($V_b$), %", "en": "Probed volume\n($V_b$), %"},
+    "copies": {"ru": "Копий на\nдокумент ($D$)", "en": "Copies per\ndocument ($D$)"},
+    "cover_shards": {"ru": "Длина\nпокрытия ($F$)", "en": "Cover\nsize ($F$)"},
+    "independent": {"ru": "Не зависит от лимита", "en": "Independent of probe limit"},
     "hash": {"ru": "хеш", "en": "hash"},
     "no_replication": {"ru": "без репликации", "en": "no replication"},
     "overlap_at": {
-        "ru": "Качество выдачи ($Q_b$) при опросе {shards}",
-        "en": "Retrieval quality ($Q_b$) with {shards} probed",
+        "ru": "Полнота ($Q_b$) при опросе {shards}",
+        "en": "Recall ($Q_b$) with {shards} probed",
     },
     "overlap_at_budget": {
-        "ru": "Качество выдачи ($Q_b$) относительно эталона",
-        "en": "Retrieval quality ($Q_b$) against the reference index",
+        "ru": "Полнота ($Q_b$) относительно эталона",
+        "en": "Recall ($Q_b$) against the reference index",
     },
     "single_shard_share": {
         "ru": "Доля запросов, покрытых одним шардом ($P_1$)",
@@ -102,8 +103,8 @@ _PHRASES: dict[str, dict[str, str]] = {
     "out_of_graph": {"ru": "вне графа", "en": "out of graph"},
     "single_term": {"ru": "одно слово", "en": "single term"},
     "delta_pp": {
-        "ru": "Изменение качества выдачи ($\\Delta Q_b$) при опросе {shards}, п. п.",
-        "en": "Change in retrieval quality ($\\Delta Q_b$) with {shards} probed, p.p.",
+        "ru": "Изменение полноты ($\\Delta Q_b$) при опросе {shards}, п. п.",
+        "en": "Change in recall ($\\Delta Q_b$) with {shards} probed, p.p.",
     },
     "cluster_size": {"ru": "Размер кластера (слов)", "en": "Cluster size (terms)"},
     "clusters": {"ru": "Кластеров", "en": "Clusters"},

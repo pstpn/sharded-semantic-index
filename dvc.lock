@@ -6959,12 +6959,12 @@ stages:
       size: 5450
     - path: sharded_index/reporting/comparison.py
       hash: md5
-      md5: a45bd9ca8fc4330a7969bf83225a041b
-      size: 8257
+      md5: 8c756e6cde33c13c37a3e69731c281eb
+      size: 11089
     - path: sharded_index/reporting/labels.py
       hash: md5
-      md5: d1b1a3292d51763deae92dfbaf23bf0c
-      size: 8830
+      md5: 5f66fd6ddc5926fad7baf6f710907d98
+      size: 8906
     - path: sharded_index/reporting/overview.py
       hash: md5
       md5: 5fee7e7256d13ae9afa8efd129907691
@@ -7060,6 +7060,6 @@ stages:
     outs:
     - path: reports/figures
       hash: md5
-      md5: 6d6e0b997ce42d738d80b182876a24ce.dir
-      size: 18237312
+      md5: a3af7314657ea58950549720c13d4d81.dir
+      size: 19760622
       nfiles: 72

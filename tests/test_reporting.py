@@ -250,11 +250,11 @@ def test_labels_exist_in_both_languages() -> None:
     russian, english = Labels("ru"), Labels("en")
     assert (
         russian("overlap_at", k=10, shards=russian.shards(1))
-        == "Качество выдачи ($Q_b$) при опросе одного шарда"
+        == "Полнота ($Q_b$) при опросе одного шарда"
     )
     assert (
         english("overlap_at", k=10, shards=english.shards(2))
-        == "Retrieval quality ($Q_b$) with 2 shards probed"
+        == "Recall ($Q_b$) with 2 shards probed"
     )
     assert "$P_1$" in russian("single_shard_share")
     assert "$P_1$" in english("single_shard_share")

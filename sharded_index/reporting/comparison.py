@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter, MaxNLocator
+from matplotlib.ticker import FuncFormatter, MaxNLocator, NullLocator
 
 from sharded_index.config import Config, Strategy
 from sharded_index.paths import Paths
@@ -75,6 +75,10 @@ def _export(figure: Figure, path: Path, markers: dict[str, dict[str, Any]]) -> N
         handlelength=1,
         frameon=False,
     )
+    _save(figure, path)
+
+
+def _save(figure: Figure, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})
     figure.savefig(path.with_suffix(".png"), dpi=360)
@@ -98,7 +102,7 @@ def _by_sample(
     step = 0.83 / len(markers)
     for k, (metric, values) in enumerate(coverage.items()):
         block = fig.add_subfigure(blocks[k])
-        block.suptitle(text(metric), fontsize=10)
+        block.suptitle(f"{text.panel(k)} {text(metric)}", fontsize=10)
         axes = block.subplots(rows, cols, sharex=True, sharey=True, squeeze=False)
         for i, method in enumerate(methods):
             axis = axes.flat[i]
@@ -128,34 +132,119 @@ def _quality_vs_cost(
     text: Labels,
     path: Path,
 ) -> None:
-    fig = Figure(
-        figsize=(6.3, (0.75 + 0.65 * len(methods)) * len(budgets) + 0.55), layout="constrained"
+    """Pair measurements within each placement and share the four axes across methods."""
+    n = len(markers)
+    columns = [
+        ("quality", quality),
+        ("probed_pct", costs["probed_pct"]),
+        ("copies", costs["copies"][:, :1]),
+        ("cover_shards", costs["cover_shards"][:, :1]),
+    ]
+    mono = path.parent.name == "bw"
+    colors = ("#84283C", "#21637A", "#617B44")
+    handles = [
+        Line2D(
+            [],
+            [],
+            ls="none",
+            marker="oD^sP"[k % 5],
+            ms=4.2,
+            mew=0.85,
+            color="0.12" if mono else colors[k % len(colors)],
+            mfc="white" if k == 0 else "auto",
+            label=text.budget_title(budget),
+        )
+        for k, budget in enumerate(budgets)
+    ]
+    static = Line2D(
+        [],
+        [],
+        ls="none",
+        marker="s",
+        ms=3.3,
+        color="0.2" if mono else "#435E4E",
+        label=text("independent"),
     )
-    blocks = fig.add_gridspec(len(budgets), 1)
-    y_format = FuncFormatter(lambda value, _: text.decimal(value, ".2f"))
-    x_format = FuncFormatter(lambda value, _: text.decimal(value, "g"))
-    for k, budget in enumerate(budgets):
-        block = fig.add_subfigure(blocks[k])
-        block.suptitle(text.budget_title(budget), fontsize=10)
-        axes = block.subplots(len(methods), len(costs), sharex="col", sharey=True, squeeze=False)
+    fig = Figure(figsize=(7.25, 0.9 + len(methods) * (0.25 + 0.16 * n)))
+    axes = fig.subplots(
+        len(methods),
+        len(columns),
+        sharex="col",
+        squeeze=False,
+        gridspec_kw={"width_ratios": [1.52, 1.14, 0.94, 0.96]},
+    )
+    fig.subplots_adjust(
+        left=0.165,
+        right=0.982,
+        top=1 - 0.42 / fig.get_figheight(),
+        bottom=0.51 / fig.get_figheight(),
+        hspace=0.14,
+        wspace=0.14,
+    )
+    rows = np.arange(n)
+    for j, (metric, values) in enumerate(columns):
+        first = axes[0, j]
+        first.set_title(f"{text.panel(j)} {text(metric)}", loc="center", fontsize=8.5, pad=5)
+        if metric == "probed_pct" and values.min() > 0:
+            first.set_xscale("log")
+            first.xaxis.set_minor_locator(NullLocator())
+            lo, hi = values.min() / 1.25, values.max() * 1.25
+            ticks = [a * 10.0**p for p in range(-5, 6) for a in (1, 3) if lo < a * 10.0**p < hi]
+            first.set_xticks(ticks if len(ticks) >= 3 else np.geomspace(lo, hi, 3))
+            first.set_xlim(lo, hi)
+        elif metric == "quality":
+            lo = min(0.9, np.floor(10 * values.min()) / 10)
+            first.set_xlim(lo - 0.01, 1.015)
+            first.xaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
+        else:
+            pad = max(0.08 * float(np.ptp(values)), 0.05)
+            first.set_xlim(max(0, values.min() - pad), values.max() + pad)
+            first.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        first.xaxis.set_major_formatter(FuncFormatter(lambda x, _: text.decimal(x, ".3g")))
         for i, method in enumerate(methods):
-            axes[i, 0].set_ylabel(METHOD_NAMES.get(method, method), fontsize=7)
-            for j, (metric, values) in enumerate(costs.items()):
-                axis = axes[i, j]
-                for s, style in enumerate(markers.values()):
-                    placement = i * len(markers) + s
-                    axis.plot(values[placement, k], quality[placement, k], **style)
-                if i == 0:
-                    axis.set_title(text(metric), fontsize=8, pad=2)
-                    axis.set_xlim(0, max(1e-6, values[:, k].max() * 1.05))
-                if budget in (1, 2):
-                    axis.set_yticks([0.65, 0.80, 0.95] if budget == 1 else [0.94, 0.97, 1.00])
-                axis.yaxis.set_major_formatter(y_format)
-                axis.xaxis.set_major_locator(MaxNLocator(nbins=4))
-                axis.xaxis.set_major_formatter(x_format)
-                axis.tick_params(labelsize=7)
-        block.supylabel(text("quality"), fontsize=8)
-    _export(fig, path, markers)
+            ax = axes[i, j]
+            data = values[i * n : (i + 1) * n]
+            ax.set_ylim(n - 0.4, -0.6)
+            ax.set_yticks(rows, list(markers) if j == 0 else [])
+            ax.tick_params(axis="y", length=0, labelsize=7.6, pad=3)
+            ax.tick_params(axis="x", length=2, labelsize=7.6, pad=3)
+            ax.grid(axis="y", lw=0.35, ls=":", color="0.77")
+            if j == 0:
+                ax.set_ylabel(METHOD_NAMES.get(method, method), fontsize=9, labelpad=6)
+            if metric in ("quality", "probed_pct"):
+                ax.hlines(
+                    rows,
+                    data.min(axis=1),
+                    data.max(axis=1),
+                    lw=1,
+                    color="0.51" if mono else "#727B83",
+                )
+                for k, handle in enumerate(handles):
+                    ax.plot(
+                        data[:, k],
+                        rows,
+                        ls="none",
+                        marker=handle.get_marker(),
+                        mec=handle.get_color(),
+                        mfc=handle.get_markerfacecolor(),
+                        ms=3.8,
+                        mew=0.85,
+                    )
+            else:
+                ax.hlines(
+                    rows, ax.get_xlim()[0], data[:, 0], lw=0.9, color="0.55" if mono else "#819996"
+                )
+                ax.plot(data[:, 0], rows, ls="none", marker="s", ms=3.1, color=static.get_color())
+    fig.legend(
+        handles=[*handles, static],
+        ncol=min(4, len(handles) + 1),
+        loc="lower center",
+        fontsize=8,
+        frameon=False,
+        handlelength=1,
+        bbox_to_anchor=(0.54, 0.002),
+    )
+    _save(fig, path)
 
 
 def run(config: Config, paths: Paths) -> None:
