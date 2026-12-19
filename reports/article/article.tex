@@ -1,4 +1,5 @@
 \documentclass[10pt, a4paper, twoside]{article}
+\PassOptionsToPackage{hyperfootnotes=false}{hyperref}
 \usepackage{ntv-itmo}
 \usepackage{booktabs}
 \usepackage{array}
@@ -14,12 +15,16 @@
 
 \ntvshortauthors{С.А. Постнов, А.В. Платонов, Л.К. Саськов}
 \ntvshorttitle{Семантическое шардирование поискового индекса\dots}
-\ntvissue{2026, том 26, № \tbd{X}}{2026, vol. 26, no \tbd{X}}
+\draftnotesfalse
+\ntvissue{2026}{2026}
 
 \begin{document}
 \thispagestyle{ntvfirst}
 
+\begingroup
+\linespread{0.95}\selectfont
 \ntvrubric{Компьютерные системы и информационные технологии}{COMPUTER SCIENCE}
+\vspace{-12pt}
 
 \ntvudc{025.4.03}
 
@@ -50,10 +55,9 @@
 По результатам измерений сформулированы правила выбора конфигурации для разных требований к полноте, хранению и числу обращений.
 \end{ntvabstract}
 \ntvkeywords{Ключевые слова}{поисковый индекс, инвертированный индекс, шардирование по словам, маршрутизация запросов, кластеризация графов, балансировка шардов}
-\ntvcitation{Ссылка для цитирования:}{\tbd{}}
 \ntvcopyright{Постнов С.А., Платонов А.В., Саськов Л.К., 2026}
 
-\vspace{14pt}
+\vspace{8pt}
 \begin{otherlanguage}{english}
 \ntvtitle{Method for constructing a distributed search index based on query semantics}
 \ntvauthors{Stepan A. Postnov$^{1}$, Alexey V. Platonov$^{2}$, Lev K. Saskov$^{3}$}
@@ -80,8 +84,8 @@ Balanced placement limits the size of the largest shard.
 Based on these measurements, we formulate rules for selecting a configuration under different requirements for recall, storage, and the number of shard accesses.
 \end{ntvabstract}
 \ntvkeywords{Keywords}{search index, inverted index, word-based sharding, query routing, graph clustering, shard balancing}
-\ntvcitation{For citation:}{\tbd{}}
 \end{otherlanguage}
+\endgroup
 
 \begin{ntvbody}
 
@@ -112,6 +116,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 Для оценки отклонения наблюдаемых частот от ожидаемых при независимости событий применяется статистика отношения правдоподобия~\cite{dunning1993}.
 
 \section{Метод}
+\phantomsection
 
 Построение индекса включает в себя этапы формирования графа совместной встречаемости слов по журналу запросов, кластеризации и назначения термов шардам с последующим индексированием документов.
 Полученное назначение используется маршрутизатором при обработке запросов.
@@ -145,10 +150,10 @@ Based on these measurements, we formulate rules for selecting a configuration un
 На первом этапе между кластерами и сегментами индекса (шардами) устанавливается взаимно однозначное соответствие.
 Если терм документа входит в кластер, документ включается в соответствующий шард.
 
-Пусть $\mathcal D$ --- корпус из $n$ документов, а $\sigma(t)$ --- множество шардов, назначенных терму $t$.
+Пусть $\mathcal D$ --- корпус из $n$ документов, а $\symup{\sigma}(t)$ --- множество шардов, назначенных терму $t$.
 В общем случае документ входит в шард $s$ тогда и только тогда, когда этот шард назначен хотя бы одному терму документа.
 \begin{equation}
- \mathcal D_s=\{d\in\mathcal D:\exists\,t\in T(d),\ s\in\sigma(t)\}.
+ \mathcal D_s=\{d\in\mathcal D:\exists\,t\in T(d),\ s\in\symup{\sigma}(t)\}.
  \label{eq:storage}
 \end{equation}
 В каждом шарде индексируется полный текст документа.
@@ -181,13 +186,13 @@ Based on these measurements, we formulate rules for selecting a configuration un
 При равенстве оценок выбирается кластер с меньшим номером.
 Если голосов нет, применяется правило \strategy{base}.
 \item \strategy{bal}.
-Для размещения \strategy{aff} без репликации задается максимальная доля корпуса в шарде $\beta$.
-Если шард содержит более $\beta n$ документов, его термы рекурсивно разбиваются на группы.
+Для размещения \strategy{aff} без репликации задается максимальная доля корпуса в шарде $\symup{\beta}$.
+Если шард содержит более $\symup{\beta} n$ документов, его термы рекурсивно разбиваются на группы.
 На каждом шаге слова графа повторно кластеризуются на собственном подграфе, а остальные термы распределяются между полученными частями по правилу голосования.
 Если разбиение невозможно или достигнут лимит глубины, каждый терм образует отдельную группу.
 Термы хеш-диапазона и термы, оставшиеся без голосов при дроблении, образуют одноэлементные группы.
 Группы обрабатываются по убыванию числа документов.
-Для каждой выбирается шард с наименьшим приростом числа документов при соблюдении ограничения $\beta n$.
+Для каждой выбирается шард с наименьшим приростом числа документов при соблюдении ограничения $\symup{\beta} n$.
 Если подходящего шарда нет, создается новый.
 \item Варианты с репликацией.
 Для каждого терма графа соседние кластеры упорядочиваются по убыванию суммы весов ребер, связывающих терм со словами кластера.
@@ -229,6 +234,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 При опросе только части покрытия некоторые документы могут быть недоступны, что приводит к потерям выдачи.
 
 \section{Методика оценки}
+\phantomsection
 
 \subsection{Набор данных}
 Исследование проводится на подкорпусе MS~MARCO v2.1~\cite{bajaj2016}.
@@ -239,7 +245,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 Этот подкорпус отличается от полного стандартного корпуса ранжирования MS~MARCO.
 
 Индекс и маршрутизатор используют одинаковую обработку текста (приведение к нижнему регистру, выделение последовательностей букв и цифр длиной от двух символов и удаление общего набора стоп-слов).
-Граф охватывает около 5.6\,\% словаря корпуса, что требует размещения большинства термов по описанным выше стратегиям.
+Граф охватывает около 5,6\,\% словаря корпуса, что требует размещения большинства термов по описанным выше стратегиям.
 
 \subsection{Оценочные выборки}
 Первые по порядку источника 95\,\% уникальных запросов используются для построения графа, остальные образуют отложенную выборку \strategy{holdout}.
@@ -292,9 +298,10 @@ Based on these measurements, we formulate rules for selecting a configuration un
 Полнота относительно эталонной выдачи $Q_b(q)$ --- доля документов из $R(q)$, вошедших в $R_b(q)$.
 Объем опроса $V_b(q)$ равен суммарному числу документов в опрошенных шардах, деленному на число документов в корпусе.
 \begin{equation}
- Q_b(q)=\frac{|R(q)\cap R_b(q)|}{|R(q)|},
- \qquad
- V_b(q)=\frac{\sum_{s\in C_b(q)}|\mathcal D_s|}{n},
+ \begin{aligned}
+  Q_b(q)&=\frac{|R(q)\cap R_b(q)|}{|R(q)|},\\[2pt]
+  V_b(q)&=\frac{\sum_{s\in C_b(q)}|\mathcal D_s|}{n},
+ \end{aligned}
  \label{eq:metrics}
 \end{equation}
 где $C_b(q)$ --- множество опрошенных шардов, $\mathcal D_s$ --- множество документов шарда $s$, $n$ --- число документов корпуса.
@@ -346,9 +353,9 @@ Based on these measurements, we formulate rules for selecting a configuration un
 \hline
 Кластеризация & Алгоритмы & Leiden (модулярность), Leiden (CPM), Infomap, METIS\\
 \cline{2-3}
- & Разрешение $\gamma$ для Leiden (модулярность) & 1\\
+ & Разрешение $\symup{\gamma}$ для Leiden (модулярность) & 1\\
 \cline{2-3}
- & Разрешение $\gamma$ для Leiden (CPM) & 0.02\\
+ & Разрешение $\symup{\gamma}$ для Leiden (CPM) & 0,02\\
 \cline{2-3}
  & Остановка обоих вариантов Leiden & При сходимости или после 200 проходов\\
 \cline{2-3}
@@ -356,7 +363,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 \cline{2-3}
  & Начальное значение генератора & 42\\
 \hline
-Балансировка (только для стратегии \strategy{bal}) & Максимальная доля корпуса в шарде, $\beta$ & 0.15\\
+Балансировка (только для стратегии \strategy{bal}) & Максимальная доля корпуса в шарде, $\symup{\beta}$ & 0,15\\
 \cline{2-3}
  & Предельная глубина дробления, уровней & 12\\
 \cline{2-3}
@@ -366,9 +373,9 @@ Based on these measurements, we formulate rules for selecting a configuration un
 \cline{2-3}
  & Бюджеты опроса, шардов & 1, 2, 3, 5 и полное покрытие\\
 \cline{2-3}
- & Параметр BM25 $k_1$ & 1.2\\
+ & Параметр BM25 $k_1$ & 1,2\\
 \cline{2-3}
- & Параметр BM25 $b_{\mathrm{BM25}}$ & 0.75\\
+ & Параметр BM25 $b_{\mathrm{BM25}}$ & 0,75\\
 \hline
 Оценка & Предельная глубина эталонной выдачи, документов & 1000\\
 \cline{2-3}
@@ -388,6 +395,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 На той же отложенной выборке отдельно проверяется чувствительность результатов к объему обучающего журнала, начальной инициализации и параметрам кластеризации, правилам голосования и маршрутизации, весам ребер и порогам построения графа.
 
 \section{Результаты}
+\phantomsection
 
 \subsection{Сравнение стратегий}
 Для всех рассматриваемых алгоритмов кластеризации переход от стратегии размещения \strategy{base} к стратегии \strategy{aff} сокращает дублирование и длину полного покрытия, но увеличивает объем опроса.
@@ -395,12 +403,12 @@ Based on these measurements, we formulate rules for selecting a configuration un
 Сильнее всего укрупнение выражено у Leiden при стратегии \strategy{aff\_r3}, так как крупнейший шард содержит почти весь корпус.
 Поэтому полноту при опросе одного шарда следует сопоставлять с долей корпуса, которую он содержит.
 
-При стратегии \strategy{aff} крупнейший шард содержит более 15\% корпуса у каждого из четырёх алгоритмов кластеризации.
+При стратегии \strategy{aff} крупнейший шард содержит более 15\,\% корпуса у каждого из четырёх алгоритмов кластеризации.
 Стратегия \strategy{bal} удерживает размер каждого шарда в пределах этого порога.
 При одинаковом числе шардов она превосходит соответствующее хеш-разбиение по полноте, объему опроса, дублированию и длине покрытия.
 
 При опросе одного шарда наибольший прирост полноты получен для Leiden.
-На одних и тех же отложенных запросах полнота $Q_1$ у \strategy{bal} в среднем на 8.3 процентного пункта выше, чем у \strategy{hash\_bal}.
+На одних и тех же отложенных запросах полнота $Q_1$ у \strategy{bal} в среднем на 8,3 процентного пункта выше, чем у \strategy{hash\_bal}.
 Для CPM, Infomap и METIS также наблюдается выигрыш.
 
 При полном покрытии сбалансированное и хеш-разбиение воспроизводят эталонную выдачу, однако стратегия \strategy{bal} требует меньшего суммарного объема опроса при каждом из четырех алгоритмов.
@@ -462,7 +470,7 @@ Based on these measurements, we formulate rules for selecting a configuration un
 \end{equation}
 Если $\mathcal A_p$ непусто, лучшая конфигурация по критерию $G_p$ определяется как
 \begin{equation}
- c_p^*\in\arg\max_{c\in\mathcal A_p} G_p(c).
+ c_p^*\in\operatorname*{arg\,max}_{c\in\mathcal A_p} G_p(c).
  \label{eq:profile-choice}
 \end{equation}
 При максимизации полноты критерием служит $Q_b(c)$.
@@ -478,8 +486,8 @@ Based on these measurements, we formulate rules for selecting a configuration un
 {Configuration selection for workload profiles}
 \label{tab:profiles}
 \centering\footnotesize
-\setlength{\tabcolsep}{0.54pt}\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{|L{51pt}|L{42pt}|L{37pt}|L{48pt}|L{45pt}|L{45pt}|L{45pt}|L{47pt}|L{35pt}|L{35pt}|L{35pt}|}
+\setlength{\tabcolsep}{2.3pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{|L{49pt}|L{36pt}|L{38pt}|L{38pt}|L{38pt}|L{45pt}|L{37pt}|L{45pt}|L{34pt}|L{34pt}|L{34pt}|}
 \hline
 Размещение & Бюджет опроса ($b$) & Опрошено шардов в среднем & Полное покрытие ($F$) & Копий на документ ($D$) & Крупнейший шард ($L$), \% & Объем опроса ($V_b$), \% & Доля первых обращений ($T_1$), \% & \multicolumn{3}{l|}{Полнота ($Q_b$)}\\
 \cline{9-11}
@@ -487,38 +495,38 @@ Based on these measurements, we formulate rules for selecting a configuration un
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{1. Максимальная полнота при одном обращении}.\enspace Критерий: максимум $Q_1$.}\\
 \hline
-Leiden, \strategy{aff\_r3} & 1 & 1.000 & 1.851 & 13.76 & 98.60 & 82.37 & 17.69 & \textbf{0.9620} & 1.0000 & 1.0000\\
+Leiden, \strategy{aff\_r3} & 1 & 1,000 & 1,851 & 13,76 & 98,60 & 82,37 & 17,69 & \textbf{0,9620} & 1,0000 & 1,0000\\
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{2. Минимальное дублирование}.\enspace Критерий: минимум $D$.}\\
 \hline
-Leiden, \strategy{aff} & 1 & 1.000 & 2.306 & \textbf{9.97} & 83.06 & 59.49 & 13.97 & 0.9202 & 1.0000 & 0.9989\\
+Leiden, \strategy{aff} & 1 & 1,000 & 2,306 & \textbf{9,97} & 83,06 & 59,49 & 13,97 & 0,9202 & 1,0000 & 0,9989\\
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{3. Ограничения на размер шарда, хранение и опрос}.\enspace Результат отбора: единственная допустимая конфигурация.\newline Условия: а) опрос первого шарда покрытия ($b=1$);
-б) средняя полнота при одном обращении не ниже 0.75 ($Q_1\geq0.75$);
-в) средний объем опроса не более 15\,\% корпуса ($V_1\leq0.15$);
-г) каждый шард содержит не более 15\,\% корпуса ($L\leq0.15$);
+б) средняя полнота при одном обращении не ниже 0,75 ($Q_1\geq0{,}75$);
+в) средний объем опроса не более 15\,\% корпуса ($V_1\leq0{,}15$);
+г) каждый шард содержит не более 15\,\% корпуса ($L\leq0{,}15$);
 д) в среднем не более 20 копий документа ($D\leq20$).}\\
 \hline
-Leiden, \strategy{bal} & 1 & 1.000 & 2.895 & \textbf{19.78} & \textbf{15.00} & \textbf{14.97} & 2.22 & \textbf{0.7804} & 0.9999 & 0.9922\\
+Leiden, \strategy{bal} & 1 & 1,000 & 2,895 & \textbf{19,78} & \textbf{15,00} & \textbf{14,97} & 2,22 & \textbf{0,7804} & 0,9999 & 0,9922\\
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{4. До двух обращений при ограниченном объеме опроса}.\enspace Критерий: максимум $Q_b$.\newline Условия: а) опрос до двух шардов на запрос ($b\in\{1,2\}$);
-б) средний объем опроса не более 15\,\% корпуса ($V_b\leq0.15$).}\\
+б) средний объем опроса не более 15\,\% корпуса ($V_b\leq0{,}15$).}\\
 \hline
-Infomap, \strategy{aff} & 2 & 1.906 & 2.871 & 20.58 & 36.26 & \textbf{13.09} & 2.38 & \textbf{0.9738} & 1.0000 & 1.0000\\
+Infomap, \strategy{aff} & 2 & 1,906 & 2,871 & 20,58 & 36,26 & \textbf{13,09} & 2,38 & \textbf{0,9738} & 1,0000 & 1,0000\\
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{5. Заданная полнота при одном обращении}.\enspace Критерий: минимум $V_1$.\newline Условия: а) опрос первого шарда покрытия ($b=1$);
-б) средняя полнота не ниже 0.75 ($Q_1\geq0.75$).}\\
+б) средняя полнота не ниже 0,75 ($Q_1\geq0{,}75$).}\\
 \hline
-Infomap, \strategy{aff} & 1 & 1.000 & 2.871 & 20.58 & 36.26 & \textbf{6.62} & 2.38 & \textbf{0.7518} & 0.9995 & 0.9926\\
+Infomap, \strategy{aff} & 1 & 1,000 & 2,871 & 20,58 & 36,26 & \textbf{6,62} & 2,38 & \textbf{0,7518} & 0,9995 & 0,9926\\
 \hline
-\multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{6. Полное покрытие с ограниченным числом обращений}.\enspace Критерий: минимум $V_b$.\newline Условия: в полном покрытии в среднем не более 3.1 шарда ($F\leq3.1$).}\\
+\multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{6. Полное покрытие с ограниченным числом обращений}.\enspace Критерий: минимум $V_b$.\newline Условия: в полном покрытии в среднем не более 3,1 шарда ($F\leq3{,}1$).}\\
 \hline
-CPM, \strategy{base} & Полное покрытие & 3.066 & \textbf{3.066} & 24.77 & 19.29 & \textbf{7.94} & 0.94 & 1.0000 & 1.0000 & 1.0000\\
+CPM, \strategy{base} & Полное покрытие & 3,066 & \textbf{3,066} & 24,77 & 19,29 & \textbf{7,94} & 0,94 & 1,0000 & 1,0000 & 1,0000\\
 \hline
 \multicolumn{11}{|L{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textit{7. Максимальная полнота на запросах со связными термами при одном обращении и равномерном распределении нагрузки}.\newline Критерий: максимум меньшего из двух значений $Q_1$ на связных парах и тройках.
 При равенстве выбирается минимум $T_1$.\newline Условие: не более одного шарда на запрос ($b=1$).}\\
 \hline
-Infomap, \strategy{base\_r2} & 1 & 1.000 & 2.802 & 35.45 & 60.07 & 11.40 & \textbf{5.33} & 0.7433 & \textbf{1.0000} & \textbf{1.0000}\\
+Infomap, \strategy{base\_r2} & 1 & 1,000 & 2,802 & 35,45 & 60,07 & 11,40 & \textbf{5,33} & 0,7433 & \textbf{1,0000} & \textbf{1,0000}\\
 \hline
 \end{tabular}
 \end{minipage}
@@ -576,10 +584,10 @@ Infomap, \strategy{base\_r2} & 1 & 1.000 & 2.802 & 35.45 & 60.07 & 11.40 & \text
 \end{ntvreferences}
 
 \begin{ntvauthorsinfo}
-\ntvauthor{\textbf{Постнов Степан Андреевич}~--- студент, Университет ИТМО, Санкт-Петербург, 197101, Российская Федерация, \url{https://orcid.org/0009-0002-7791-3003}, s@pstnv.ru}
-{\textbf{Stepan A. Postnov}~--- Student, ITMO University, Saint Petersburg, 197101, Russian Federation, \url{https://orcid.org/0009-0002-7791-3003}, s@pstnv.ru}
-\ntvauthor{\textbf{Платонов Алексей Владимирович}~--- кандидат технических наук, доцент, Университет ИТМО, Санкт-Петербург, 197101, Российская Федерация, https://orcid.org/0000-0002-8485-1296, avplatonov@itmo.ru}
-{\textbf{Alexey V. Platonov}~--- PhD, Associate Professor, ITMO University, Saint Petersburg, 197101, Russian Federation, https://orcid.org/0000-0002-8485-1296, avplatonov@itmo.ru}
+\ntvauthor{\textbf{Постнов Степан Андреевич}~--- магистрант, Университет ИТМО, Санкт-Петербург, 197101, Российская Федерация, \url{https://orcid.org/0009-0002-7791-3003}, s@pstnv.ru}
+{\textbf{Stepan A. Postnov}~--- Master’s student, ITMO University, Saint Petersburg, 197101, Russian Federation, \url{https://orcid.org/0009-0002-7791-3003}, s@pstnv.ru}
+\ntvauthor{\textbf{Платонов Алексей Владимирович}~--- кандидат технических наук, доцент, Университет ИТМО, Санкт-Петербург, 197101, Российская Федерация, \url{https://orcid.org/0000-0002-8485-1296}, avplatonov@itmo.ru}
+{\textbf{Alexey V. Platonov}~--- PhD, Associate Professor, ITMO University, Saint Petersburg, 197101, Russian Federation, \url{https://orcid.org/0000-0002-8485-1296}, avplatonov@itmo.ru}
 \ntvauthor{\textbf{Саськов Лев Кириллович}~--- аспирант, Университет ИТМО, Санкт-Петербург, 197101, Российская Федерация, \url{https://orcid.org/0009-0000-6495-4178}, levs.2001@gmail.com}
 {\textbf{Lev K. Saskov}~--- PhD student, ITMO University, Saint Petersburg, 197101, Russian Federation, \url{https://orcid.org/0009-0000-6495-4178}, levs.2001@gmail.com}
 \end{ntvauthorsinfo}
